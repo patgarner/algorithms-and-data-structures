@@ -3,46 +3,122 @@
 #
 # Every upstream top-level folder must be in the README, in a category's topics below, or in ignore.
 # Check with:  swift run --package-path tools/build-content build-content outline
+#
+# Icons are SF Symbol names, and build-content checks them on macOS. The `# legacy:` comments name
+# the 2020 app's PNG asset each one replaces (legacy/swift_algorithms/Assets/Assets.xcassets).
+# Short titles are the 2020 app's nav and tab titles.
 
 # Upstream folders that aren't topics.
 ignore:
   - Images
 
+introduction:
+  title: Introduction
+  icon: book                                    # legacy: none
+gettingStarted:
+  title: Getting Started
+  icon: figure.walk                             # legacy: start
+
+groups:
+  the-algorithms:
+    title: Algorithms
+    icon: flowchart                             # legacy: algo (tab bar)
+  data-structures:
+    title: Data Structures
+    icon: square.stack.3d.up                    # legacy: data_structure (tab bar)
+  puzzles:
+    icon: puzzlepiece                           # legacy: puzzle (tab bar)
+
 categories:
-  # The 13 upstream topics SAC's README never links to.
+  # Algorithms
+  searching:
+    shortTitle: Searching
+    icon: magnifyingglass                       # legacy: search
   string-search:
+    shortTitle: String Search
+    icon: text.magnifyingglass                  # legacy: search (shared with Searching)
     topics:
-      - path: Minimum Edit Distance
+      - path: Minimum Edit Distance             # not in SAC's README
   sorting:
+    shortTitle: Sorting
+    icon: arrow.up.arrow.down                   # legacy: filter
     topics:
-      - path: Bucket Sort
+      - path: Bucket Sort                       # not in SAC's README
         subsection: Special-purpose sorts
+  compression:
+    shortTitle: Compression
+    icon: doc.zipper                            # legacy: zip
   miscellaneous:
-    topics:
+    shortTitle: Misc
+    icon: ellipsis.circle                       # legacy: misc
+    topics:                                     # not in SAC's README
       - path: LRU Cache
       - path: Set Cover (Unweighted)
   mathematics:
+    shortTitle: Math
+    icon: x.squareroot                          # legacy: math
     topics:
-      - path: Points Lines Planes
+      - path: Points Lines Planes               # not in SAC's README
         title: Points, Lines and Planes
+  machine-learning:
+    shortTitle: Machine Learning
+    icon: cpu                                   # legacy: pcb
+
+  # Data structures
+  variations-on-arrays:
+    shortTitle: Arrays
+    icon: rectangle.split.3x1                   # legacy: array
   queues:
+    shortTitle: Queues
+    icon: rectangle.stack                       # legacy: queue
     topics:
-      - path: Bounded Priority Queue
+      - path: Bounded Priority Queue            # not in SAC's README
   lists:
+    shortTitle: Lists
+    icon: list.bullet                           # legacy: list
     topics:
-      - path: Singly Linked List
+      - path: Singly Linked List                # not in SAC's README
   trees:
-    topics:
+    shortTitle: Trees
+    icon: tree                                  # legacy: tree
+    topics:                                     # not in SAC's README
       - path: AVL Tree
       - path: Treap
       - path: Radix Tree
       - path: Ternary Search Tree
       - path: Hashed Heap
+  hashing:
+    shortTitle: Hashes
+    icon: number                                # legacy: hash
   sets:
+    shortTitle: Sets
+    icon: circle.grid.2x2                       # legacy: set
     topics:
-      - path: Sorted Set
+      - path: Sorted Set                        # not in SAC's README
+  graphs:
+    shortTitle: Graphs
+    icon: point.3.connected.trianglepath.dotted # legacy: graph
+
+  # Puzzles
+  puzzles:
+    shortTitle: Puzzles
+    icon: puzzlepiece                           # legacy: puzzle
 
 topics:
+  # The intro articles had their own nav titles and icons in the 2020 app.
+  What are Algorithms.markdown:
+    shortTitle: Pancakes!
+    icon: fork.knife                            # legacy: pancakes
+  Why Algorithms.markdown:
+    shortTitle: Why Learn?
+    icon: questionmark.circle                   # legacy: an asset literally named "?"
+  Big-O Notation.markdown:
+    shortTitle: Big O
+    icon: chart.xyaxis.line                     # legacy: line_chart
+  Algorithm Design.markdown:
+    shortTitle: Design Techniques
+    icon: pencil.and.ruler                      # legacy: algo
+
   # Upstream has code and tests but no README. Hidden until we write one (M2 Content quality).
   Treap:
     hidden: true

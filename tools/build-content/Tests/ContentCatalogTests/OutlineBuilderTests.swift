@@ -122,6 +122,27 @@ struct OutlineBuilderTests {
         #expect(outline.groups[0].categories[0].icon == "magnifyingglass")
     }
 
+    @Test func sectionGroupAndTopicIcons() {
+        var catalog = baseCatalog
+        catalog.introduction = .init(icon: "book")
+        catalog.gettingStarted = .init(title: "Start Here", icon: "figure.walk")
+        catalog.groups = ["puzzles": .init(shortTitle: "Puzzles", icon: "puzzlepiece")]
+        catalog.categories = ["searching": .init(icon: "magnifyingglass")]
+        catalog.topics = ["Big-O Notation.markdown": .init(shortTitle: "Big O", icon: "chart.xyaxis.line"), "Stack": .init(icon: "square.stack")]
+        let (outline, diagnostics) = OutlineBuilder.build(readme: fixtureREADME, catalog: catalog, upstream: fixtureTree())
+        #expect(!diagnostics.hasErrors, "\(diagnostics)")
+        #expect(outline.introductionSection == Section(title: "Introduction", icon: "book"))
+        #expect(outline.gettingStartedSection == Section(title: "Start Here", icon: "figure.walk"))
+        #expect(outline.groups[2].icon == "puzzlepiece")
+        #expect(outline.introduction[1].shortTitle == "Big O")
+        #expect(outline.introduction[1].icon == "chart.xyaxis.line")
+
+        // Stack is in Getting Started only here; listed once.
+        let icons = OutlineBuilder.icons(in: outline)
+        #expect(icons.map(\.icon) == ["book", "figure.walk", "magnifyingglass", "puzzlepiece", "chart.xyaxis.line", "square.stack"])
+        #expect(icons.last?.usedBy == "topic Stack")
+    }
+
     @Test func catalogDecodesFromYAML() throws {
         let yaml = """
         ignore: [Images]
