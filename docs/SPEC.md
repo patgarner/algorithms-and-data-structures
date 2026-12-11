@@ -113,7 +113,18 @@ legacy/               the 2020 UIKit app, kept for reference until v2.0 ships
    - emits `manifest.json` and a search index.
 5. Attribution: the per-topic upstream authors (from the README footers) and the SAC licence are kept and shown in the app.
 
-Size estimate: SAC is roughly tens of MB with images. Measure this early and recompress PNGs if needed.
+**Size** *(measured 2026-12-11, SAC pin `05c6d0b`)*: `Content.bundle` is **9.0 MB** on disk and **7.1 MB** zipped
+(roughly what it adds to the IPA). It holds 642 files. PNGs are 6.5 MB (73%), Swift sources 0.8 MB, articles 0.8 MB,
+and the manifest and search index 0.6 MB. The largest image is 360 KB.
+
+- **Budget:** 12 MB for the whole bundle and 512 KB for any one content file. `build-content bundle` enforces both,
+  so local CI fails if either is exceeded. The generated indexes count only towards the total. The budget lives in
+  `SizeBudget.swift`.
+- **PNG recompression: not needed yet.** A lossless `pngcrush -reduce` trial would save about 3.1 MB (48% of the
+  PNGs). But Xcode's bundled `pngcrush` crashed on 23 of 199 files, and the bundle is well within budget. If it's
+  ever needed, recompress in the overlay with a reliable tool such as `oxipng`, and check the output pixel for pixel.
+- **For the app target (#13):** copy `Content.bundle` as a folder reference or with a script phase. Xcode's
+  iOS-only PNG optimisation is meant for `UIImage`, not for images a web view loads, so it must not run on these files.
 
 ## 7. Features
 

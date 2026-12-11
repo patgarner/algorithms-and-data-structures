@@ -125,6 +125,14 @@ struct BundleCommand: ParsableCommand {
         let code = manifest.topics.values.reduce(0) { $0 + $1.code.count }
         let assets = manifest.topics.values.reduce(0) { $0 + $1.assets.count }
         print("Bundle: \(manifest.topics.count) articles, \(code) Swift sources, \(assets) assets → \(output)")
+
+        let size = SizeBudget.measure(outputURL)
+        let budget = SizeBudget.default
+        let breakdown = size.bytesByExtension.sorted { $0.value > $1.value }.prefix(4)
+            .map { "\($0.key.isEmpty ? "other" : $0.key) \(SizeBudget.format($0.value))" }.joined(separator: ", ")
+        print("Size: \(SizeBudget.format(size.totalBytes)) of \(SizeBudget.format(budget.maxTotalBytes)) budget (\(breakdown)); largest \(size.files.first.map { "\($0.path) \(SizeBudget.format($0.bytes))" } ?? "none")")
+        diagnostics += budget.check(size)
+
         try options.report(diagnostics)
     }
 
