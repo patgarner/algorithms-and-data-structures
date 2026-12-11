@@ -1,0 +1,11 @@
+--- a/Sparse Table/README.markdown
++++ b/Sparse Table/README.markdown
+@@ -140,7 +140,7 @@
+ ![Sparse Table](Images/structure_examples.png)
+ 
+ 
+-A Sparse Table can be implemented using a [two-dimentional array](../2D%20Array).    
++A Sparse Table can be implemented using a [two-dimentional array](../Array2D/).    
+ 
+ ```swift
+ public class SparseTable<T> {

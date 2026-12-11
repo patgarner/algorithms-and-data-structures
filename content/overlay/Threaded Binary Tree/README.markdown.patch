@@ -1,0 +1,47 @@
+--- a/Threaded Binary Tree/README.markdown
++++ b/Threaded Binary Tree/README.markdown
+@@ -4,7 +4,7 @@
+ tree in which each node has at most two children) that maintains a few extra
+ variables to allow cheap and fast **in-order traversal** of the tree.  We will
+ explore the general structure of threaded binary trees, as well as
+-[the Swift implementation](ThreadedBinaryTree.swift) of a fully functioning
++[the Swift implementation](ThreadedBinaryTree.playground/Sources/ThreadedBinaryTree.swift) of a fully functioning
+ threaded binary tree.
+ 
+ If you don't know what a tree is or what it is for, then
+@@ -146,7 +146,7 @@
+ ```
+ > Note: `maximum()` and `minimum()` are methods of `ThreadedBinaryTree` which
+ return the largest/smallest node in a given sub-tree.  See
+-[the implementation](ThreadedBinaryTree.swift) for more detail.
++[the implementation](ThreadedBinaryTree.playground/Sources/ThreadedBinaryTree.swift) for more detail.
+ 
+ Because these are `ThreadedBinaryTree` methods, we can call
+ `node.predecessor()` or `node.successor()` to obtain the predecessor or
+@@ -219,7 +219,7 @@
+ small cost.  Inserting/deleting nodes becomes more complicated, as we have to
+ continuously manage the `leftThread` and `rightThread` variables.  Rather than
+ walking through some boring code, it is best to explain this with an example
+-(although you can read through [the implementation](ThreadedBinaryTree.swift)
++(although you can read through [the implementation](ThreadedBinaryTree.playground/Sources/ThreadedBinaryTree.swift)
+ if you want to know the finer details).  Please note that this requires
+ knowledge of binary search trees, so make sure you have
+ [read this first](../Binary%20Search%20Tree/).
+@@ -329,7 +329,7 @@
+ work in threaded binary trees, but if you understood these examples, you should
+ be able to insert or remove any node from any tree you want.  More detail can
+ of course be found in
+-[the implementation](ThreadedBinaryTree.swift).
++[the implementation](ThreadedBinaryTree.playground/Sources/ThreadedBinaryTree.swift).
+ 
+ 
+ ## Miscellaneous methods
+@@ -337,7 +337,7 @@
+ There are many other smaller operations that a threaded binary tree can do,
+ such as `searching()` for a node in the tree, finding the `depth()` or
+ `height()` of a node, etc.  You can check
+-[the implementation](ThreadedBinaryTree.swift) for the full technical details.
++[the implementation](ThreadedBinaryTree.playground/Sources/ThreadedBinaryTree.swift) for the full technical details.
+ Many of these methods are inherent to binary search trees as well, so you can
+ find [further documentation here](../Binary%20Search%20Tree/).
+ 

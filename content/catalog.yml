@@ -41,3 +41,8 @@ categories:
   sets:
     topics:
       - path: Sorted Set
+
+topics:
+  # Upstream has code and tests but no README. Hidden until we write one (M2 Content quality).
+  Treap:
+    hidden: true
