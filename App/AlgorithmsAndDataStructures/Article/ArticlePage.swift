@@ -40,14 +40,22 @@ final class ArticlePage {
         decider.owner = self
     }
 
+    /// What the page last finished loading.
+    @ObservationIgnored private var loadedURL: URL?
+
+    /// Loads `url`, unless the page already shows it. Coming back from a pushed article runs the
+    /// view's task again, and reloading then would lose the reader's place.
     func load(_ url: URL) async {
+        if phase == .loaded, loadedURL == url { return }
         phase = .loading
+        loadedURL = nil
         do {
             // `.finished` means the page has drawn: show it then, whenever the sequence itself ends.
             for try await event in page.load(url) where event == .finished {
                 break
             }
             guard !Task.isCancelled else { return }
+            loadedURL = url
             phase = .loaded
         } catch {
             guard !Task.isCancelled else { return }
