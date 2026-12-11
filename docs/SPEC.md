@@ -64,7 +64,7 @@ catalogue taxonomy (itself a copy of SAC's README, see §6), and every dependenc
 | Area | Decision | Notes |
 |---|---|---|
 | UI | SwiftUI, `NavigationSplitView` (sidebar → list → detail) | UIKit's `UISplitViewController`/tab bar coordinator stack collapses to one view. The column layout adapts on its own to compact width. |
-| Min OS | iOS / iPadOS / macOS 26 *(proposed)* | Gives us SwiftUI's native `WebView`/`WebPage` (replaces `WKWebView` wrapping), `@Observable`, and Swift 6 strict concurrency with no back-deploy shims. |
+| Min OS | iOS / iPadOS / macOS 26 *(decided 2026-12-11)* | Gives us SwiftUI's native `WebView`/`WebPage` (replaces `WKWebView` wrapping), `@Observable`, and Swift 6 strict concurrency with no back-deploy shims. |
 | Language | Swift 6 language mode | |
 | Dependencies | SPM only; aim for zero third-party at runtime | Replaces CocoaPods. Candidates if needed: `swift-markdown` (Apple) for parsing/search indexing. |
 | Rendering | Bundled HTML/CSS/JS renderer in `WebView`, loaded from the bundle via a custom URL scheme handler | Keeps table/footnote/image fidelity for SAC markdown. Code highlighting is bundled (no CDN). Native `AttributedString` rendering is the fallback option (see Open Questions). |
@@ -174,6 +174,9 @@ Each new topic needs an article, a Swift implementation with tests, complexity, 
 - New bundle ID under Pat's team (the original belongs to team `9L49SS68XP`).
 - Name: avoid "Swift Algorithms", which collides with Apple's `apple/swift-algorithms` package, and avoid implying
   Kodeco endorsement. Working title: **Algorithms & Data Structures**, the original display name.
+  As of 2026-12-11 no live iOS or Mac app uses "Algorithms & Data Structures" or "Algorithms and Data Structures"
+  (the closest is "Data Structures and Algorithms"). The search API only sees live apps, so creating the App Store
+  Connect record is the definitive check, and it reserves the name.
 - Free, with the privacy label "Data Not Collected". TestFlight beta, then App Store.
 - CI: GitHub Actions on a macOS runner for build, tests and content validation.
 
@@ -191,7 +194,7 @@ Each new topic needs an article, a Swift implementation with tests, complexity, 
 ## 12. Open questions
 
 1. ~~**Repo home.**~~ Decided: new repo `patgarner/algorithms-and-data-structures`. It has the full history mirrored from the fork, and the old fork can be archived.
-2. **Minimum OS.** iOS 26 (recommended), or lower for older devices?
+2. ~~**Minimum OS.**~~ Decided: iOS / iPadOS / macOS 26.
 3. **Renderer.** Bundled web renderer (fidelity, quick) or native SwiftUI markdown (feel, more work)? Recommended: web first, revisit later.
-4. **Contact the original author** (Alexander Murphy) as a courtesy before relaunching under the same name?
+4. ~~**Contact the original author.**~~ Decided: no. This is a new app, and the MIT licence and credits cover attribution.
 5. **SAC upstream health.** The last push was 2024-12. If it's dormant, we own corrections in our overlay for good.
