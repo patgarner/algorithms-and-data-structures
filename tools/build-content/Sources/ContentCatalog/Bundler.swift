@@ -7,6 +7,7 @@ import Markdown
 /// ```
 /// Content.bundle/
 ///   manifest.json             outline + per-topic files (Manifest)
+///   LICENSE.txt               the upstream MIT licence, which must ship with the content
 ///   search-index.json         [SearchEntry]
 ///   <id>/index.md             the topic's article, links rewritten
 ///   <id>/<upstream path>      its images and Swift sources, at their upstream paths inside the topic folder
@@ -23,6 +24,8 @@ import Markdown
 /// A local link or image that doesn't exist, or a topic with no article, is an error.
 public struct Bundler {
     public static let repository = "https://github.com/kodecocodes/swift-algorithm-club"
+    /// SAC's licence file, copied to the bundle root under the same name.
+    public static let licenseFile = "LICENSE.txt"
 
     let outline: Outline
     let source: ContentSource
@@ -125,8 +128,17 @@ public struct Bundler {
             topics[topic.id] = TopicFiles(source: topic.path, article: "\(topic.id)/index.md", code: code, assets: assets, credit: article.credit, corrected: article.corrected)
         }
 
+        // MIT requires the copyright and permission notice in every copy, so the bundle can't ship without it.
+        var licenseFile: String?
+        if source.exists(Self.licenseFile) {
+            try source.read(Self.licenseFile).write(to: output.appending(path: Self.licenseFile))
+            licenseFile = Self.licenseFile
+        } else {
+            diagnostics.append(.error("\(Self.licenseFile) is missing. The MIT notice must ship with the content"))
+        }
+
         let manifest = Manifest(
-            upstream: UpstreamInfo(repository: Self.repository, commit: commit, license: "MIT"),
+            upstream: UpstreamInfo(repository: Self.repository, commit: commit, license: "MIT", licenseFile: licenseFile),
             outline: outline,
             topics: topics
         )

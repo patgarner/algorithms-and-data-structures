@@ -13,7 +13,7 @@ struct ContentLibraryTests {
             ContentCategory(id: "queues", title: "Queues", subsections: [Subsection(topics: [stack])]),
         ])]
         var manifest = Manifest(
-            upstream: UpstreamInfo(repository: "https://example.com", commit: "abc", license: "MIT"),
+            upstream: UpstreamInfo(repository: "https://example.com", commit: "abc", license: "MIT", licenseFile: "LICENSE.txt"),
             outline: outline,
             topics: ["stack": TopicFiles(source: "Stack", article: "stack/index.md", code: ["stack/Stack.swift"], assets: [], credit: nil, corrected: false)]
         )
@@ -28,6 +28,7 @@ struct ContentLibraryTests {
         #expect(library.topic(id: "stack")?.subtitle == "Last-in, first-out!")
         #expect(library.files(for: "stack")?.code == ["stack/Stack.swift"])
         #expect(library.articleURL(for: "stack") == url.appending(path: "stack/index.md"))
+        #expect(library.upstreamLicenseURL == url.appending(path: "LICENSE.txt"))
         #expect(library.topic(id: "nope") == nil)
         #expect(library.outline.groups.first?.categories.first?.id == "queues")
     }
