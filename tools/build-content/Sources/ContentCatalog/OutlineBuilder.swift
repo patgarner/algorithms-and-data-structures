@@ -138,7 +138,7 @@ public enum OutlineBuilder {
                     diagnostics.append(.error("catalog.yml: category \"\(id)\" names unknown group \"\(groupID)\""))
                     continue
                 }
-                outline.groups[groupIndex].categories.append(Category(id: id, title: title))
+                outline.groups[groupIndex].categories.append(ContentCategory(id: id, title: title))
                 location = (groupIndex, outline.groups[groupIndex].categories.count - 1)
             } else if let groupID = entry.group, outline.groups[location!.group].id != groupID {
                 diagnostics.append(.error("catalog.yml: category \"\(id)\" is in group \"\(outline.groups[location!.group].id)\" in the README, not \"\(groupID)\""))

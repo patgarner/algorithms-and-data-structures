@@ -40,6 +40,9 @@ esac
 echo "$status"
 
 if [ "$skip_tests" = false ]; then
+  step "Tests: Packages/ContentKit"
+  swift test --package-path Packages/ContentKit --quiet || fail "ContentKit tests"
+
   step "Tests: tools/build-content"
   swift test --package-path tools/build-content --quiet || fail "build-content tests"
 fi
@@ -48,11 +51,24 @@ step "Content: build-content bundle → $bundle_output"
 swift run --quiet --package-path tools/build-content build-content bundle --output "$bundle_output" \
   || fail "content validation (see errors above)"
 
-step "App"
-if compgen -G "App/*.xcodeproj" > /dev/null; then
-  fail "App/ exists but scripts/ci doesn't build it yet. Add the xcodebuild step (#13)"
-else
-  echo "No app target yet (#13): skipped"
-fi
+# Unsigned, so CI needs no Apple account. The app's own Build Content phase rebuilds the bundle.
+derived_data="${CI_DERIVED_DATA:-build/DerivedData}"
+mkdir -p "$derived_data"
+log="$derived_data/xcodebuild.log"
+for destination in "platform=macOS" "generic/platform=iOS Simulator"; do
+  step "App: build for $destination"
+  if ! xcodebuild -quiet \
+    -project App/AlgorithmsAndDataStructures.xcodeproj \
+    -scheme AlgorithmsAndDataStructures \
+    -destination "$destination" \
+    -derivedDataPath "$derived_data" \
+    build CODE_SIGNING_ALLOWED=NO > "$log" 2>&1; then
+    grep -E "error:" "$log" | sort -u || tail -40 "$log"
+    fail "app build for $destination (full log: $log)"
+  fi
+  # The content warnings were already shown above; report anything else.
+  grep -E "warning:" "$log" | grep -v "won't load offline" | sort -u || true
+  echo "Built"
+done
 
 printf '\nCI passed in %ss\n' "$((SECONDS - started))"

@@ -11,6 +11,7 @@ let package = Package(
         .library(name: "ContentCatalog", targets: ["ContentCatalog"]),
     ],
     dependencies: [
+        .package(path: "../../Packages/ContentKit"),
         .package(url: "https://github.com/swiftlang/swift-markdown.git", from: "0.9.0"),
         .package(url: "https://github.com/jpsim/Yams.git", from: "6.3.0"),
         .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.8.2"),
@@ -19,6 +20,7 @@ let package = Package(
         .target(
             name: "ContentCatalog",
             dependencies: [
+                .product(name: "ContentKit", package: "ContentKit"),
                 .product(name: "Markdown", package: "swift-markdown"),
                 .product(name: "Yams", package: "Yams"),
             ]

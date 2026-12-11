@@ -5,20 +5,20 @@ import Foundation
 /// Order is meaningful everywhere: it is the order the app shows.
 public struct Outline: Codable, Equatable, Sendable {
     /// Header for `introduction`.
-    public var introductionSection: Section
+    public var introductionSection: ContentSection
     /// From README "Important links": the root-level intro articles.
     public var introduction: [Topic]
     /// Header for `gettingStarted`.
-    public var gettingStartedSection: Section
+    public var gettingStartedSection: ContentSection
     /// From README "Where to start?".
     public var gettingStarted: [Topic]
     /// From README `##` sections that contain topics ("The algorithms", "Data structures", "Puzzles").
-    public var groups: [Group]
+    public var groups: [ContentGroup]
 
-    public init(introduction: [Topic] = [], gettingStarted: [Topic] = [], groups: [Group] = []) {
-        self.introductionSection = Section(title: "Introduction")
+    public init(introduction: [Topic] = [], gettingStarted: [Topic] = [], groups: [ContentGroup] = []) {
+        self.introductionSection = ContentSection(title: "Introduction")
         self.introduction = introduction
-        self.gettingStartedSection = Section(title: "Getting Started")
+        self.gettingStartedSection = ContentSection(title: "Getting Started")
         self.gettingStarted = gettingStarted
         self.groups = groups
     }
@@ -30,7 +30,7 @@ public struct Outline: Codable, Equatable, Sendable {
 }
 
 /// Title and icon for the Introduction and Getting Started headers, which aren't categories.
-public struct Section: Codable, Equatable, Sendable {
+public struct ContentSection: Codable, Equatable, Sendable {
     public var title: String
     /// An SF Symbol name.
     public var icon: String?
@@ -41,15 +41,15 @@ public struct Section: Codable, Equatable, Sendable {
     }
 }
 
-public struct Group: Codable, Equatable, Sendable {
+public struct ContentGroup: Codable, Equatable, Sendable, Identifiable {
     public var id: String
     public var title: String
     public var shortTitle: String?
     /// An SF Symbol name.
     public var icon: String?
-    public var categories: [Category]
+    public var categories: [ContentCategory]
 
-    public init(id: String, title: String, shortTitle: String? = nil, icon: String? = nil, categories: [Category] = []) {
+    public init(id: String, title: String, shortTitle: String? = nil, icon: String? = nil, categories: [ContentCategory] = []) {
         self.id = id
         self.title = title
         self.shortTitle = shortTitle
@@ -58,7 +58,7 @@ public struct Group: Codable, Equatable, Sendable {
     }
 }
 
-public struct Category: Codable, Equatable, Sendable {
+public struct ContentCategory: Codable, Equatable, Sendable, Identifiable {
     public var id: String
     public var title: String
     public var shortTitle: String?
@@ -87,7 +87,7 @@ public struct Subsection: Codable, Equatable, Sendable {
     }
 }
 
-public struct Topic: Codable, Equatable, Sendable {
+public struct Topic: Codable, Equatable, Sendable, Identifiable {
     /// Stable identifier used for bundle paths and `topic://` links: a slug of `path`.
     public var id: String
     /// Path relative to the upstream root: a topic folder (`Binary Search`), a nested folder
