@@ -4,9 +4,9 @@ A free, open-source app for iPhone, iPad and Mac that teaches algorithms and dat
 [Swift Algorithm Club](https://github.com/kodecocodes/swift-algorithm-club) articles, **side by side with their Swift
 implementations**, and works **fully offline**.
 
-> **Status:** being revived. The SwiftUI app hasn't been built yet. What's here today is the content pipeline that
-> will feed it. Progress is on the [project board](https://github.com/users/patgarner/projects/15), and the plan is in
-> [docs/SPEC.md](docs/SPEC.md).
+> **Status:** being revived. The content pipeline is done. The SwiftUI app so far is a browsing shell: you can
+> navigate every topic, but the article and code views aren't built yet. Progress is on the
+> [project board](https://github.com/users/patgarner/projects/15), and the plan is in [docs/SPEC.md](docs/SPEC.md).
 
 ## Goals
 
@@ -48,13 +48,21 @@ In an existing clone:
 git submodule update --init
 ```
 
-Build the content bundle into `build/Content.bundle`:
+Open the app in Xcode and run the **AlgorithmsAndDataStructures** scheme on a Mac, iPhone or iPad destination. Its
+Build Content phase builds `Content.bundle` and copies it into the app, so there's no separate step.
+
+```bash
+open App/AlgorithmsAndDataStructures.xcodeproj
+```
+
+To build just the content bundle into `build/Content.bundle`:
 
 ```bash
 swift run --package-path tools/build-content build-content bundle
 ```
 
-Run CI. It runs locally only: hosted macOS runners cost too much for a Mac/iOS app.
+Run CI: the package tests, content validation, and unsigned app builds for macOS and the iOS Simulator. It runs
+locally only, because hosted macOS runners cost too much for a Mac/iOS app.
 
 ```bash
 scripts/ci

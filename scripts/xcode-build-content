@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+#
+# The app target's "Build Content" phase: builds Content.bundle with tools/build-content and copies it
+# into the app's resources as a plain folder copy. Copying it ourselves (not as Xcode resources) keeps
+# Xcode's iOS-only PNG optimisation off the images, which the article web view loads (docs/SPEC.md §6).
+#
+# build-content's "error:" and "warning:" lines show up as Xcode build issues. Errors fail the build.
+
+set -euo pipefail
+
+repo="$SRCROOT/.."
+staging="$DERIVED_FILE_DIR/Content.bundle"
+destination="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Content.bundle"
+
+# Xcode sets SDKROOT, ARCHS and friends for the app's platform, which may be iOS. build-content is a
+# macOS command-line tool, so build and run it with a clean environment and the macOS SDK.
+#
+# It builds in its own scratch folder under DerivedData, not tools/build-content/.build: Xcode's
+# toolchain can be a different Swift version from the `swift` on PATH that scripts/ci and people use,
+# and modules from one can't be imported by the other.
+/usr/bin/env -i \
+  HOME="$HOME" \
+  PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
+  DEVELOPER_DIR="$DEVELOPER_DIR" \
+  /usr/bin/xcrun --sdk macosx swift run --quiet \
+    --package-path "$repo/tools/build-content" \
+    --scratch-path "$OBJROOT/BuildContentTool" \
+    build-content bundle \
+    --upstream "$repo/content/upstream" \
+    --overlay "$repo/content/overlay" \
+    --catalog "$repo/content/catalog.yml" \
+    --output "$staging"
+
+rm -rf "$destination"
+mkdir -p "$(dirname "$destination")"
+/usr/bin/ditto "$staging" "$destination"

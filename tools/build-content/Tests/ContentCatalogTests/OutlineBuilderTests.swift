@@ -131,8 +131,8 @@ struct OutlineBuilderTests {
         catalog.topics = ["Big-O Notation.markdown": .init(shortTitle: "Big O", icon: "chart.xyaxis.line"), "Stack": .init(icon: "square.stack")]
         let (outline, diagnostics) = OutlineBuilder.build(readme: fixtureREADME, catalog: catalog, upstream: fixtureTree())
         #expect(!diagnostics.hasErrors, "\(diagnostics)")
-        #expect(outline.introductionSection == Section(title: "Introduction", icon: "book"))
-        #expect(outline.gettingStartedSection == Section(title: "Start Here", icon: "figure.walk"))
+        #expect(outline.introductionSection == ContentSection(title: "Introduction", icon: "book"))
+        #expect(outline.gettingStartedSection == ContentSection(title: "Start Here", icon: "figure.walk"))
         #expect(outline.groups[2].icon == "puzzlepiece")
         #expect(outline.introduction[1].shortTitle == "Big O")
         #expect(outline.introduction[1].icon == "chart.xyaxis.line")

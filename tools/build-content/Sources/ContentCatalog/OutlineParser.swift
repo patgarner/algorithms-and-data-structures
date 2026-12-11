@@ -59,7 +59,7 @@ public enum OutlineParser {
                     mode = .gettingStarted
                 } else {
                     mode = .group
-                    outline.groups.append(Group(id: Slug.make(title), title: title))
+                    outline.groups.append(ContentGroup(id: Slug.make(title), title: title))
                 }
             case 3:
                 pendingSubsectionTitle = nil
@@ -67,7 +67,7 @@ public enum OutlineParser {
                     diagnostics.append(.warning("README: ignoring ### \(title) outside a ## group"))
                     return
                 }
-                outline.groups[outline.groups.count - 1].categories.append(Category(id: Slug.make(title), title: title))
+                outline.groups[outline.groups.count - 1].categories.append(ContentCategory(id: Slug.make(title), title: title))
             default:
                 break
             }
@@ -116,7 +116,7 @@ public enum OutlineParser {
             guard var group = outline.groups.popLast() else { return }
             if group.categories.isEmpty {
                 // A ## with a list straight under it (Puzzles): one category named after the group.
-                group.categories.append(Category(id: group.id, title: group.title))
+                group.categories.append(ContentCategory(id: group.id, title: group.title))
             }
             var category = group.categories.removeLast()
             if let title = pendingSubsectionTitle {
