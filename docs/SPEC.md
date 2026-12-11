@@ -67,7 +67,7 @@ catalogue taxonomy (itself a copy of SAC's README, see §6), and every dependenc
 | Min OS | iOS / iPadOS / macOS 26 *(decided 2026-12-11)* | Gives us SwiftUI's native `WebView`/`WebPage` (replaces `WKWebView` wrapping), `@Observable`, and Swift 6 strict concurrency with no back-deploy shims. |
 | Language | Swift 6 language mode | |
 | Dependencies | SPM only; aim for zero third-party at runtime | Replaces CocoaPods. Candidates if needed: `swift-markdown` (Apple) for parsing/search indexing. |
-| Rendering | Bundled HTML/CSS/JS renderer in `WebView`, loaded from the bundle via a custom URL scheme handler | Keeps table/footnote/image fidelity for SAC markdown. Code highlighting is bundled (no CDN). Native `AttributedString` rendering is the fallback option (see Open Questions). |
+| Rendering | Bundled HTML/CSS/JS renderer in `WebView`, loaded from the bundle via a custom URL scheme handler *(decided 2026-12-11)* | Keeps table/footnote/image fidelity for SAC markdown. Code highlighting is bundled (no CDN). Native `AttributedString` rendering may be revisited after v2.0. |
 | Content | Build-time pipeline → `Content.bundle` (see §6) | |
 | Persistence | SwiftData for bookmarks/progress/notes; CloudKit sync optional later | |
 | Search | In-memory index built from the manifest (titles, tags, body text), plus Core Spotlight donation | |
@@ -195,6 +195,6 @@ Each new topic needs an article, a Swift implementation with tests, complexity, 
 
 1. ~~**Repo home.**~~ Decided: new repo `patgarner/algorithms-and-data-structures`. It has the full history mirrored from the fork, and the old fork can be archived.
 2. ~~**Minimum OS.**~~ Decided: iOS / iPadOS / macOS 26.
-3. **Renderer.** Bundled web renderer (fidelity, quick) or native SwiftUI markdown (feel, more work)? Recommended: web first, revisit later.
+3. ~~**Renderer.**~~ Decided: a bundled HTML/CSS/JS renderer in SwiftUI's `WebView`, for fidelity with SAC's tables, footnotes and images. Native SwiftUI markdown may be revisited after v2.0.
 4. ~~**Contact the original author.**~~ Decided: no. This is a new app, and the MIT licence and credits cover attribution.
 5. **SAC upstream health.** The last push was 2024-12. If it's dormant, we own corrections in our overlay for good.
