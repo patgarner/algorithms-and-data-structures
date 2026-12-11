@@ -20,11 +20,14 @@ public struct UpstreamInfo: Codable, Equatable, Sendable {
     public var repository: String
     public var commit: String?
     public var license: String
+    /// Bundle-relative path of the upstream licence text (`LICENSE.txt`), which MIT requires to ship with the content.
+    public var licenseFile: String?
 
-    public init(repository: String, commit: String?, license: String) {
+    public init(repository: String, commit: String?, license: String, licenseFile: String? = nil) {
         self.repository = repository
         self.commit = commit
         self.license = license
+        self.licenseFile = licenseFile
     }
 }
 

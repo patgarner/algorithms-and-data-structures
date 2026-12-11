@@ -50,6 +50,11 @@ public struct ContentLibrary: Sendable {
     public func articleURL(for id: String) -> URL? {
         files(for: id).map { bundleURL.appending(path: $0.article) }
     }
+
+    /// The Swift Algorithm Club licence text, for About/Credits.
+    public var upstreamLicenseURL: URL? {
+        manifest.upstream.licenseFile.map { bundleURL.appending(path: $0) }
+    }
 }
 
 public enum ContentLibraryError: Error, Equatable, LocalizedError {

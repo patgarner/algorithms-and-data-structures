@@ -112,6 +112,8 @@ legacy/               the 2020 UIKit app, kept for reference until v2.0 ships
    - validates: every link resolves, every image exists, every topic in the catalogue has content. The build fails on errors.
    - emits `manifest.json` and a search index.
 5. Attribution: the per-topic upstream authors (from the README footers) and the SAC licence are kept and shown in the app.
+   SAC's `LICENSE.txt` is copied to the bundle root (`manifest.upstream.licenseFile`), since MIT requires the notice in
+   every copy. A missing licence is a build error.
 
 **Size** *(measured 2026-12-11, SAC pin `05c6d0b`)*: `Content.bundle` is **9.0 MB** on disk and **7.1 MB** zipped
 (roughly what it adds to the IPA). It holds 642 files. PNGs are 6.5 MB (73%), Swift sources 0.8 MB, articles 0.8 MB,
