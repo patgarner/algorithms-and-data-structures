@@ -22,6 +22,13 @@ This writes `build/Content.bundle`. It fails on any broken local link, missing i
 or upstream topic folder that's in neither the README nor `catalog.yml`. Warnings (external images, links to
 non-topic files) don't fail it. `build-content outline` checks just the outline, which is faster.
 
+`scripts/ci` runs this along with the submodule check and the build-content tests. It's this project's CI,
+which runs locally only. To run it before every push:
+
+```bash
+git config core.hooksPath .githooks
+```
+
 ## Correcting upstream
 
 Never edit `upstream/`. In `overlay/`, at the upstream file's path, add one of these:

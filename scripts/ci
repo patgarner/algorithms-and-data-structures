@@ -1,0 +1,58 @@
+#!/usr/bin/env bash
+#
+# Local CI: what a hosted CI would run on every PR. This project has no GitHub Actions, because
+# hosted macOS runners cost too much for a Mac/iOS app (docs/SPEC.md §10).
+#
+#   scripts/ci                    run everything
+#   scripts/ci --skip-tests       skip `swift test` (content validation only)
+#
+# To run it before every push:   git config core.hooksPath .githooks
+# To skip the hook once:         git push --no-verify
+#
+# Exits non-zero on the first failure.
+
+set -euo pipefail
+
+cd "$(git rev-parse --show-toplevel)"
+
+skip_tests=false
+for arg in "$@"; do
+  case "$arg" in
+    --skip-tests) skip_tests=true ;;
+    -h|--help) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "Unknown option: $arg" >&2; exit 2 ;;
+  esac
+done
+
+bundle_output="${CI_BUNDLE_OUTPUT:-build/Content.bundle}"
+started=$SECONDS
+
+step() { printf '\n==> %s\n' "$*"; }
+fail() { printf '\nCI failed: %s\n' "$*" >&2; exit 1; }
+
+step "Submodule: content/upstream"
+status="$(git submodule status content/upstream)"
+case "${status:0:1}" in
+  -) fail "content/upstream isn't checked out. Run: git submodule update --init" ;;
+  +) fail "content/upstream isn't at the committed pin. Run: git submodule update content/upstream (or commit the new pin in its own PR)" ;;
+  U) fail "content/upstream has merge conflicts" ;;
+esac
+echo "$status"
+
+if [ "$skip_tests" = false ]; then
+  step "Tests: tools/build-content"
+  swift test --package-path tools/build-content --quiet || fail "build-content tests"
+fi
+
+step "Content: build-content bundle → $bundle_output"
+swift run --quiet --package-path tools/build-content build-content bundle --output "$bundle_output" \
+  || fail "content validation (see errors above)"
+
+step "App"
+if compgen -G "App/*.xcodeproj" > /dev/null; then
+  fail "App/ exists but scripts/ci doesn't build it yet. Add the xcodebuild step (#13)"
+else
+  echo "No app target yet (#13): skipped"
+fi
+
+printf '\nCI passed in %ss\n' "$((SECONDS - started))"
