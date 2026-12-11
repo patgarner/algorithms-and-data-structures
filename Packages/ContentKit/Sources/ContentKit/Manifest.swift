@@ -1,6 +1,7 @@
 /// `Content.bundle/manifest.json`: everything the app needs to navigate the bundle.
 public struct Manifest: Codable, Equatable, Sendable {
-    public static let currentFormat = 1
+    /// 2: articles are rendered HTML (`<id>/index.html`), not markdown.
+    public static let currentFormat = 2
 
     public var format: Int
     public var upstream: UpstreamInfo
@@ -32,7 +33,7 @@ public struct UpstreamInfo: Codable, Equatable, Sendable {
 public struct TopicFiles: Codable, Equatable, Sendable {
     /// Upstream path the topic came from.
     public var source: String
-    /// The rewritten article: `<id>/index.md`.
+    /// The article, rendered to HTML with its links rewritten: `<id>/index.html`.
     public var article: String
     /// Swift sources for the Code view, in display order. `code://<id>/<path>` links point at these,
     /// minus the `<id>/` prefix.

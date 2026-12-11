@@ -67,7 +67,7 @@ catalogue taxonomy (itself a copy of SAC's README, see §6), and every dependenc
 | Min OS | iOS / iPadOS / macOS 26 *(decided 2026-12-11)* | Gives us SwiftUI's native `WebView`/`WebPage` (replaces `WKWebView` wrapping), `@Observable`, and Swift 6 strict concurrency with no back-deploy shims. |
 | Language | Swift 6 language mode | |
 | Dependencies | SPM only; aim for zero third-party at runtime | Replaces CocoaPods. Candidates if needed: `swift-markdown` (Apple) for parsing/search indexing. |
-| Rendering | Bundled HTML/CSS/JS renderer in `WebView`, loaded from the bundle via a custom URL scheme handler *(decided 2026-12-11)* | Keeps table/footnote/image fidelity for SAC markdown. Code highlighting is bundled (no CDN). Native `AttributedString` rendering may be revisited after v2.0. |
+| Rendering | Bundled HTML/CSS/JS renderer in `WebView`, loaded from the bundle via a custom URL scheme handler *(decided 2026-12-11)*. Markdown is rendered to HTML at build time by `tools/build-content` (`ArticleRenderer`, on `swift-markdown`), so the app ships no markdown parser or third-party JS *(#15, 2026-12-11)* | Keeps table/image fidelity for SAC markdown (it has no footnotes). The app serves `ads-content://bundle/…` and its stylesheet, `/_reader/article.css`. Code highlighting is bundled (no CDN). Native `AttributedString` rendering may be revisited after v2.0. |
 | Content | Build-time pipeline → `Content.bundle` (see §6) | |
 | Persistence | SwiftData for bookmarks/progress/notes; CloudKit sync optional later | |
 | Search | In-memory index built from the manifest (titles, tags, body text), plus Core Spotlight donation | |
@@ -106,10 +106,11 @@ legacy/               the 2020 UIKit app, kept for reference until v2.0 ships
 4. `tools/build-content` (a Swift package executable, run as an Xcode build-tool plugin or a pre-build script) does this:
    - parses the README outline (with `swift-markdown`) and merges `catalog.yml` into it. **A topic folder in upstream
      that's in neither the README nor the catalogue fails the build**, so no topic can quietly go missing again.
-   - copies each topic's `README.markdown`, `Images/` and `*.swift` (sources from playgrounds included) into `Content.bundle/<id>/`
+   - reads each topic's `README.markdown`, and copies its `Images/` and `*.swift` (sources from playgrounds included) into `Content.bundle/<id>/`
    - applies overlay files: whole-file replacement, or a `.patch` to keep diffs reviewable
    - rewrites relative links: images go to bundle paths, `.swift` links go to an in-app `code://<id>/<file>`, and links to other topics go to `topic://<id>`
    - validates: every link resolves, every image exists, every topic in the catalogue has content. The build fails on errors.
+   - renders each article to `Content.bundle/<id>/index.html`, with GitHub-style heading ids so `topic://<id>#fragment` links land
    - emits `manifest.json` and a search index.
 5. Attribution: the per-topic upstream authors (from the README footers) and the SAC licence are kept and shown in the app.
 

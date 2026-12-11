@@ -1,39 +1,19 @@
 import ContentKit
 import SwiftUI
 
-/// Placeholder detail until the article view (#15) and code view (#16) land: shows what the
-/// manifest knows about the topic, so the shell can be checked end to end.
+/// The detail column for a topic: its article. The Code view (#16) will join it here.
 struct TopicDetailView: View {
+    let library: ContentLibrary
     let topic: Topic
-    let files: TopicFiles?
+    var fragment: String?
+    let openLink: (ArticleLink) -> Void
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 12) {
-                if let subtitle = topic.subtitle {
-                    Text(subtitle)
-                        .font(.title3)
-                        .foregroundStyle(.secondary)
-                }
-                if let files {
-                    LabeledContent("Swift sources", value: files.code.count, format: .number)
-                    LabeledContent("Images and files", value: files.assets.count, format: .number)
-                    if let credit = files.credit {
-                        Text(credit)
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                ContentUnavailableView(
-                    "Article View Coming Soon",
-                    systemImage: "doc.richtext",
-                    description: Text("The article and its code will appear here.")
-                )
-                .padding(.top, 24)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding()
-        }
-        .navigationTitle(topic.title)
+        ArticleView(library: library, topic: topic, fragment: fragment, openLink: openLink)
+            .navigationTitle(topic.title)
+            #if os(iOS)
+            // The article starts with its own large heading.
+            .navigationBarTitleDisplayMode(.inline)
+            #endif
     }
 }

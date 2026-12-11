@@ -46,7 +46,7 @@ public struct ContentLibrary: Sendable {
         manifest.topics[id]
     }
 
-    /// The topic's rewritten article (`<id>/index.md`).
+    /// The topic's rendered article (`<id>/index.html`).
     public func articleURL(for id: String) -> URL? {
         files(for: id).map { bundleURL.appending(path: $0.article) }
     }
