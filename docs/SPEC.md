@@ -178,7 +178,8 @@ Each new topic needs an article, a Swift implementation with tests, complexity, 
   (the closest is "Data Structures and Algorithms"). The search API only sees live apps, so creating the App Store
   Connect record is the definitive check, and it reserves the name.
 - Free, with the privacy label "Data Not Collected". TestFlight beta, then App Store.
-- CI: GitHub Actions on a macOS runner for build, tests and content validation.
+- CI: local only *(decided 2026-12-11)*. `scripts/ci` runs the build, tests and content validation, and a
+  pre-push hook can run it automatically. No GitHub Actions: hosted macOS runners cost too much for a Mac/iOS app.
 
 ## 11. Milestones
 
