@@ -1,0 +1,43 @@
+# What SAC's README.markdown doesn't carry. Merged by tools/build-content (docs/SPEC.md §6).
+# Schema: tools/build-content/Sources/ContentCatalog/Catalog.swift.
+#
+# Every upstream top-level folder must be in the README, in a category's topics below, or in ignore.
+# Check with:  swift run --package-path tools/build-content build-content outline
+
+# Upstream folders that aren't topics.
+ignore:
+  - Images
+
+categories:
+  # The 13 upstream topics SAC's README never links to.
+  string-search:
+    topics:
+      - path: Minimum Edit Distance
+  sorting:
+    topics:
+      - path: Bucket Sort
+        subsection: Special-purpose sorts
+  miscellaneous:
+    topics:
+      - path: LRU Cache
+      - path: Set Cover (Unweighted)
+  mathematics:
+    topics:
+      - path: Points Lines Planes
+        title: Points, Lines and Planes
+  queues:
+    topics:
+      - path: Bounded Priority Queue
+  lists:
+    topics:
+      - path: Singly Linked List
+  trees:
+    topics:
+      - path: AVL Tree
+      - path: Treap
+      - path: Radix Tree
+      - path: Ternary Search Tree
+      - path: Hashed Heap
+  sets:
+    topics:
+      - path: Sorted Set
