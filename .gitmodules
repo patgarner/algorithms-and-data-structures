@@ -1,0 +1,4 @@
+[submodule "content/upstream"]
+	path = content/upstream
+	url = https://github.com/kodecocodes/swift-algorithm-club.git
+	branch = master
