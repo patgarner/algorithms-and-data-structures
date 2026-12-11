@@ -8,6 +8,8 @@ struct SidebarView: View {
     var body: some View {
         List(selection: $selection) {
             Section {
+                Label("Home", systemImage: "house")
+                    .tag(SidebarItem.home)
                 Label(outline.introductionSection.title, systemImage: outline.introductionSection.icon ?? "book")
                     .tag(SidebarItem.introduction)
                 Label(outline.gettingStartedSection.title, systemImage: outline.gettingStartedSection.icon ?? "figure.walk")
@@ -23,11 +25,8 @@ struct SidebarView: View {
                 }
             }
         }
-        .navigationTitle("Algorithms & Data Structures")
-        #if os(iOS)
-        // The full name doesn't fit as a large title on iPhone.
-        .navigationBarTitleDisplayMode(.inline)
-        #endif
+        // The app's name heads the Home screen. As a sidebar title it truncated on iPhone and iPad.
+        .navigationTitle("Browse")
         #if os(macOS)
         .navigationSplitViewColumnWidth(min: 200, ideal: 230)
         #endif
