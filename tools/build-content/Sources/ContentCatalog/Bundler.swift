@@ -291,9 +291,11 @@ public struct Bundler {
     // MARK: - Text
 
     /// The last "Written … by …" paragraph near the end, as plain text. Bylines often wrap the
-    /// name onto the next line, so this works on whole paragraphs.
+    /// name onto the next line, so this works on whole paragraphs. Some articles have CRLF line
+    /// endings (AVL Tree), and some break the byline with `<br>` (Fizz Buzz).
     static func credit(in markdown: String) -> String? {
-        let paragraphs = markdown.components(separatedBy: "\n").split { $0.trimmingCharacters(in: .whitespaces).isEmpty }.suffix(8)
+        let lines = markdown.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let paragraphs = lines.split { $0.trimmingCharacters(in: .whitespaces).isEmpty }.suffix(8)
         guard let paragraph = paragraphs.last(where: { lines in
             let joined = lines.joined(separator: " ")
             return joined.range(of: "written", options: .caseInsensitive) != nil && joined.range(of: " by", options: .caseInsensitive) != nil
@@ -303,6 +305,17 @@ public struct Bundler {
         var text = paragraph.joined(separator: " ")
         if let link = try? Regex(#"\[([^\]]*)\]\([^)]*\)"#) {
             text = text.replacing(link) { String($0.output[1].substring ?? "") }
+        }
+        // A <br> separates clauses ("Originally written by A<br> Updated by B"), so it ends a sentence.
+        if let lineBreak = try? Regex(#"\s*<br\s*/?>\s*"#).ignoresCase() {
+            var parts = text.split(separator: lineBreak).map { $0.trimmingCharacters(in: .whitespaces) }
+            for index in parts.indices.dropLast() where !(parts[index].last.map { ".,;:!?".contains($0) } ?? true) {
+                parts[index] += "."
+            }
+            text = parts.joined(separator: " ")
+        }
+        if let tag = try? Regex(#"<[^>]+>"#) {
+            text = text.replacing(tag, with: " ")
         }
         text = text.replacingOccurrences(of: "*", with: "").replacingOccurrences(of: "_", with: " ")
         let collapsed = text.split(whereSeparator: \.isWhitespace).joined(separator: " ")

@@ -24,6 +24,14 @@ struct SidebarView: View {
                     }
                 }
             }
+
+            // On the Mac, About is in the app menu, where people look for it.
+            #if !os(macOS)
+            Section {
+                Label("About", systemImage: "info.circle")
+                    .tag(SidebarItem.about)
+            }
+            #endif
         }
         // The app's name heads the Home screen. As a sidebar title it truncated on iPhone and iPad.
         .navigationTitle("Browse")
