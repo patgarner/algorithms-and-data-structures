@@ -63,6 +63,7 @@ public enum OutlineBuilder {
             diagnostics.append(.error("README links to \"\(topic.path)\" (\(topic.title)), which isn't in upstream"))
         }
 
+        applySections(catalog, to: &outline)
         applyGroups(catalog.groups ?? [:], to: &outline, diagnostics: &diagnostics)
         applyCategories(catalog.categories ?? [:], to: &outline, upstream: upstream, diagnostics: &diagnostics)
 
@@ -90,7 +91,38 @@ public enum OutlineBuilder {
                 continue
             }
             if let title = entry.title { outline.groups[index].title = title }
+            if let shortTitle = entry.shortTitle { outline.groups[index].shortTitle = shortTitle }
+            if let icon = entry.icon { outline.groups[index].icon = icon }
         }
+    }
+
+    private static func applySections(_ catalog: Catalog, to outline: inout Outline) {
+        if let entry = catalog.introduction {
+            if let title = entry.title { outline.introductionSection.title = title }
+            if let icon = entry.icon { outline.introductionSection.icon = icon }
+        }
+        if let entry = catalog.gettingStarted {
+            if let title = entry.title { outline.gettingStartedSection.title = title }
+            if let icon = entry.icon { outline.gettingStartedSection.icon = icon }
+        }
+    }
+
+    /// Every icon in the outline, with where it's used, for checking against SF Symbols.
+    public static func icons(in outline: Outline) -> [(icon: String, usedBy: String)] {
+        var result: [(String, String)] = []
+        if let icon = outline.introductionSection.icon { result.append((icon, "introduction")) }
+        if let icon = outline.gettingStartedSection.icon { result.append((icon, "gettingStarted")) }
+        for group in outline.groups {
+            if let icon = group.icon { result.append((icon, "group \(group.id)")) }
+            for category in group.categories {
+                if let icon = category.icon { result.append((icon, "category \(category.id)")) }
+            }
+        }
+        var seen = Set<String>()
+        for topic in outline.allTopics where seen.insert(topic.path).inserted {
+            if let icon = topic.icon { result.append((icon, "topic \(topic.path)")) }
+        }
+        return result
     }
 
     private static func applyCategories(_ entries: [String: Catalog.CategoryEntry], to outline: inout Outline, upstream: UpstreamTree, diagnostics: inout [Diagnostic]) {
@@ -184,6 +216,7 @@ public enum OutlineBuilder {
                 if let v = entry.title { topics[i].title = v }
                 if let v = entry.subtitle { topics[i].subtitle = v }
                 if let v = entry.shortTitle { topics[i].shortTitle = v }
+                if let v = entry.icon { topics[i].icon = v }
                 if let v = entry.tags { topics[i].tags = v }
                 if let v = entry.difficulty { topics[i].difficulty = v }
                 if let v = entry.complexity { topics[i].complexity = v }

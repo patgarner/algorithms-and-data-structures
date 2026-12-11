@@ -3,11 +3,15 @@ import Yams
 
 /// `content/catalog.yml`: only what SAC's README doesn't carry (docs/SPEC.md §6, step 3).
 ///
+/// Every `icon` is an SF Symbol name. `build-content` checks them on macOS.
+///
 /// ```yaml
 /// ignore:                       # upstream top-level folders that aren't topics
 ///   - Images
+/// introduction: { title: Introduction, icon: book }       # section headers
+/// gettingStarted: { title: Getting Started, icon: figure.walk }
 /// groups:                       # keyed by group id (slug of the README ## heading)
-///   the-algorithms: { title: Algorithms }
+///   the-algorithms: { title: Algorithms, icon: flowchart }
 /// categories:                   # keyed by category id (slug of the README ### heading)
 ///   trees:
 ///     shortTitle: Trees
@@ -29,21 +33,41 @@ import Yams
 /// ```
 public struct Catalog: Codable, Equatable, Sendable {
     public var ignore: [String]?
+    public var introduction: SectionEntry?
+    public var gettingStarted: SectionEntry?
     public var groups: [String: GroupEntry]?
     public var categories: [String: CategoryEntry]?
     public var topics: [String: TopicEntry]?
 
-    public init(ignore: [String]? = nil, groups: [String: GroupEntry]? = nil, categories: [String: CategoryEntry]? = nil, topics: [String: TopicEntry]? = nil) {
+    public init(ignore: [String]? = nil, introduction: SectionEntry? = nil, gettingStarted: SectionEntry? = nil, groups: [String: GroupEntry]? = nil, categories: [String: CategoryEntry]? = nil, topics: [String: TopicEntry]? = nil) {
         self.ignore = ignore
+        self.introduction = introduction
+        self.gettingStarted = gettingStarted
         self.groups = groups
         self.categories = categories
         self.topics = topics
     }
 
+    public struct SectionEntry: Codable, Equatable, Sendable {
+        public var title: String?
+        public var icon: String?
+
+        public init(title: String? = nil, icon: String? = nil) {
+            self.title = title
+            self.icon = icon
+        }
+    }
+
     public struct GroupEntry: Codable, Equatable, Sendable {
         public var title: String?
+        public var shortTitle: String?
+        public var icon: String?
 
-        public init(title: String? = nil) { self.title = title }
+        public init(title: String? = nil, shortTitle: String? = nil, icon: String? = nil) {
+            self.title = title
+            self.shortTitle = shortTitle
+            self.icon = icon
+        }
     }
 
     public struct CategoryEntry: Codable, Equatable, Sendable {
@@ -80,16 +104,18 @@ public struct Catalog: Codable, Equatable, Sendable {
         public var title: String?
         public var subtitle: String?
         public var shortTitle: String?
+        public var icon: String?
         public var tags: [String]?
         public var difficulty: Difficulty?
         public var complexity: Complexity?
         public var related: [String]?
         public var hidden: Bool?
 
-        public init(title: String? = nil, subtitle: String? = nil, shortTitle: String? = nil, tags: [String]? = nil, difficulty: Difficulty? = nil, complexity: Complexity? = nil, related: [String]? = nil, hidden: Bool? = nil) {
+        public init(title: String? = nil, subtitle: String? = nil, shortTitle: String? = nil, icon: String? = nil, tags: [String]? = nil, difficulty: Difficulty? = nil, complexity: Complexity? = nil, related: [String]? = nil, hidden: Bool? = nil) {
             self.title = title
             self.subtitle = subtitle
             self.shortTitle = shortTitle
+            self.icon = icon
             self.tags = tags
             self.difficulty = difficulty
             self.complexity = complexity

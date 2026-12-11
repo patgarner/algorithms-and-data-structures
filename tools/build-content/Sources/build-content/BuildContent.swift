@@ -1,6 +1,9 @@
 import ArgumentParser
 import ContentCatalog
 import Foundation
+#if canImport(AppKit)
+import AppKit
+#endif
 
 @main
 struct BuildContent: ParsableCommand {
@@ -35,7 +38,23 @@ struct ContentOptions: ParsableArguments {
         let catalogValue = FileManager.default.fileExists(atPath: catalog)
             ? try Catalog.decode(yaml: String(contentsOf: URL(filePath: catalog), encoding: .utf8))
             : Catalog()
-        return OutlineBuilder.build(readme: readme, catalog: catalogValue, upstream: try UpstreamTree(roots: source.roots))
+        var (outline, diagnostics) = OutlineBuilder.build(readme: readme, catalog: catalogValue, upstream: try UpstreamTree(roots: source.roots))
+        diagnostics += Self.checkIcons(in: outline)
+        return (outline, diagnostics)
+    }
+
+    /// Icons are SF Symbol names. On macOS, check them against the installed symbol set so a typo
+    /// fails here rather than showing a blank in the app.
+    static func checkIcons(in outline: Outline) -> [Diagnostic] {
+        #if canImport(AppKit)
+        return OutlineBuilder.icons(in: outline).compactMap { icon, usedBy in
+            NSImage(systemSymbolName: icon, accessibilityDescription: nil) == nil
+                ? .error("catalog.yml: \(usedBy) has icon \"\(icon)\", which isn't an SF Symbol")
+                : nil
+        }
+        #else
+        return [.note("SF Symbol names weren't checked (needs macOS)")]
+        #endif
     }
 
     func report(_ diagnostics: [Diagnostic]) throws {

@@ -4,15 +4,21 @@ import Foundation
 ///
 /// Order is meaningful everywhere: it is the order the app shows.
 public struct Outline: Codable, Equatable, Sendable {
+    /// Header for `introduction`.
+    public var introductionSection: Section
     /// From README "Important links": the root-level intro articles.
     public var introduction: [Topic]
+    /// Header for `gettingStarted`.
+    public var gettingStartedSection: Section
     /// From README "Where to start?".
     public var gettingStarted: [Topic]
     /// From README `##` sections that contain topics ("The algorithms", "Data structures", "Puzzles").
     public var groups: [Group]
 
     public init(introduction: [Topic] = [], gettingStarted: [Topic] = [], groups: [Group] = []) {
+        self.introductionSection = Section(title: "Introduction")
         self.introduction = introduction
+        self.gettingStartedSection = Section(title: "Getting Started")
         self.gettingStarted = gettingStarted
         self.groups = groups
     }
@@ -23,14 +29,31 @@ public struct Outline: Codable, Equatable, Sendable {
     }
 }
 
+/// Title and icon for the Introduction and Getting Started headers, which aren't categories.
+public struct Section: Codable, Equatable, Sendable {
+    public var title: String
+    /// An SF Symbol name.
+    public var icon: String?
+
+    public init(title: String, icon: String? = nil) {
+        self.title = title
+        self.icon = icon
+    }
+}
+
 public struct Group: Codable, Equatable, Sendable {
     public var id: String
     public var title: String
+    public var shortTitle: String?
+    /// An SF Symbol name.
+    public var icon: String?
     public var categories: [Category]
 
-    public init(id: String, title: String, categories: [Category] = []) {
+    public init(id: String, title: String, shortTitle: String? = nil, icon: String? = nil, categories: [Category] = []) {
         self.id = id
         self.title = title
+        self.shortTitle = shortTitle
+        self.icon = icon
         self.categories = categories
     }
 }
@@ -39,6 +62,7 @@ public struct Category: Codable, Equatable, Sendable {
     public var id: String
     public var title: String
     public var shortTitle: String?
+    /// An SF Symbol name.
     public var icon: String?
     /// Sorting is the only README category with subsections ("Basic sorts:", …). Other categories
     /// have one untitled subsection.
@@ -72,6 +96,8 @@ public struct Topic: Codable, Equatable, Sendable {
     public var title: String
     public var subtitle: String?
     public var shortTitle: String?
+    /// An SF Symbol name. Only the intro articles have one so far.
+    public var icon: String?
     public var tags: [String]?
     public var difficulty: Difficulty?
     public var complexity: Complexity?
