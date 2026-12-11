@@ -33,6 +33,7 @@ final class BundleFixture {
         Compare with [the stack](Stack/).
         """)
         try write("upstream/Images/bigo.png", "png")
+        try write("upstream/LICENSE.txt", "MIT License\n\nCopyright (c) 2016 Someone and contributors\n")
         try write("upstream/Stack/README.markdown", """
         # Stack
 
@@ -184,6 +185,22 @@ struct BundlerTests {
         #expect(stack.subtitle == "Last-in, first-out!")
         #expect(stack.text.contains("See the code, the playground, a heap"))
         #expect(!stack.text.contains("UInt8"))
+    }
+
+    @Test func upstreamLicenseShipsInTheBundle() throws {
+        let fixture = try BundleFixture()
+        let (manifest, diagnostics) = try fixture.build()
+        #expect(!diagnostics.hasErrors, "\(diagnostics)")
+        #expect(manifest.upstream.licenseFile == "LICENSE.txt")
+        #expect(try fixture.read("LICENSE.txt").contains("Copyright (c) 2016 Someone and contributors"))
+    }
+
+    @Test func missingLicenseFails() throws {
+        let fixture = try BundleFixture()
+        try FileManager.default.removeItem(at: fixture.upstream.appending(path: "LICENSE.txt"))
+        let (manifest, diagnostics) = try fixture.build()
+        #expect(manifest.upstream.licenseFile == nil)
+        #expect(diagnostics.contains { $0.severity == .error && $0.message.hasPrefix("LICENSE.txt is missing") })
     }
 }
 
