@@ -3,7 +3,7 @@ import Foundation
 /// What's on disk in the upstream checkout, as far as the outline needs to know.
 public struct UpstreamTree: Sendable {
     private enum Storage: Sendable {
-        case directory(URL)
+        case directories([URL])
         case memory(Set<String>)
     }
 
@@ -13,13 +13,23 @@ public struct UpstreamTree: Sendable {
 
     /// Reads the checkout at `root`.
     public init(root: URL) throws {
-        storage = .directory(root)
-        let entries = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey])
-        topLevelFolders = entries.compactMap { url in
-            let name = url.lastPathComponent
-            guard !name.hasPrefix("."), (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true else { return nil }
-            return name
-        }.sorted()
+        try self.init(roots: [root])
+    }
+
+    /// Reads several roots as one tree: upstream plus the overlay, whose new folders are topics too.
+    public init(roots: [URL]) throws {
+        storage = .directories(roots)
+        var folders = Set<String>()
+        for root in roots {
+            let entries = try FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: [.isDirectoryKey])
+            for url in entries {
+                let name = url.lastPathComponent
+                if !name.hasPrefix("."), (try? url.resourceValues(forKeys: [.isDirectoryKey]).isDirectory) == true {
+                    folders.insert(name)
+                }
+            }
+        }
+        topLevelFolders = folders.sorted()
     }
 
     /// An in-memory tree for tests. `paths` are files and folders relative to the root.
@@ -35,8 +45,8 @@ public struct UpstreamTree: Sendable {
 
     public func contains(_ path: String) -> Bool {
         switch storage {
-        case .directory(let root):
-            FileManager.default.fileExists(atPath: root.appending(path: path).path(percentEncoded: false))
+        case .directories(let roots):
+            roots.contains { FileManager.default.fileExists(atPath: $0.appending(path: path).path(percentEncoded: false)) }
         case .memory(let paths):
             paths.contains(path) || paths.contains { $0.hasPrefix(path + "/") }
         }
