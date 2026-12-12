@@ -16,11 +16,6 @@ enum SidebarItem: Hashable {
     }
 }
 
-/// A topic pushed onto a page's navigation stack (from Home, or About's list of authors).
-struct TopicRoute: Hashable {
-    let id: Topic.ID
-}
-
 /// Sidebar → topic list → detail, with Home and About filling the content and detail area.
 ///
 /// This is UIKit's triple-column `UISplitViewController` (AppKit's `NSSplitViewController` with a
@@ -31,6 +26,9 @@ struct TopicRoute: Hashable {
 /// A three-column split view can't hide just its middle column, so while a page (Home or About) is
 /// selected the browser is a two-column split whose detail is a `NavigationStack` rooted at that
 /// page. Choosing anything else switches back to three columns.
+///
+/// Links between articles push onto a stack in whichever column shows the article (the page's, or
+/// the detail column's), so Back returns to the article that had the link.
 struct BrowserView: View {
     let library: ContentLibrary
 
@@ -38,10 +36,11 @@ struct BrowserView: View {
     @State private var topicSelection: Topic.ID?
     /// The page's stack: `TopicRoute`s, and About's `AboutRoute`s.
     @State private var pagePath = NavigationPath()
+    @State private var detailPath = NavigationPath()
     /// On iPhone: which column shows first. Home at launch; a category's list after choosing one.
     @State private var compactColumn = NavigationSplitViewColumn.detail
 
-    /// Nil selection (nothing chosen yet on iPhone) shows Home.
+    /// The page showing, if any. Nil selection (nothing chosen yet on iPhone) shows Home.
     private var page: SidebarItem? {
         guard let sidebarSelection else { return .home }
         return sidebarSelection.isPage ? sidebarSelection : nil
@@ -55,9 +54,7 @@ struct BrowserView: View {
                 } detail: {
                     NavigationStack(path: $pagePath) {
                         pageRoot(page)
-                            .navigationDestination(for: TopicRoute.self) { route in
-                                detail(for: route.id)
-                            }
+                            .navigationDestination(for: TopicRoute.self, destination: detail)
                     }
                 }
             } else {
@@ -72,7 +69,10 @@ struct BrowserView: View {
                         )
                     }
                 } detail: {
-                    detail(for: topicSelection)
+                    NavigationStack(path: $detailPath) {
+                        selectedTopic
+                            .navigationDestination(for: TopicRoute.self, destination: detail)
+                    }
                 }
             }
         }
@@ -80,6 +80,9 @@ struct BrowserView: View {
             topicSelection = nil
             pagePath = NavigationPath()
             compactColumn = page != nil ? .detail : .content
+        }
+        .onChange(of: topicSelection) {
+            detailPath = NavigationPath()
         }
     }
 
@@ -99,11 +102,26 @@ struct BrowserView: View {
     }
 
     @ViewBuilder
-    private func detail(for id: Topic.ID?) -> some View {
-        if let id, let topic = library.topic(id: id) {
-            TopicDetailView(topic: topic, files: library.files(for: topic.id))
+    private var selectedTopic: some View {
+        if let topicSelection {
+            detail(for: TopicRoute(id: topicSelection))
         } else {
             ContentUnavailableView("Choose a Topic", systemImage: "doc.text")
+        }
+    }
+
+    private func detail(for route: TopicRoute) -> some View {
+        TopicRouteDestination(library: library, route: route, openLink: open)
+    }
+
+    /// Pushes a link to another topic onto the stack that's showing. A `code://` link opens that
+    /// topic in its Code view; one to the current topic never gets here (TopicDetailView handles it).
+    private func open(_ link: ArticleLink) {
+        guard let route = TopicRoute(link, in: library) else { return }
+        if page != nil {
+            pagePath.append(route)
+        } else {
+            detailPath.append(route)
         }
     }
 

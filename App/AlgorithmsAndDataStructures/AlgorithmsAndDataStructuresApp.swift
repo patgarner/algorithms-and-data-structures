@@ -30,14 +30,7 @@ struct AlgorithmsAndDataStructuresApp: App {
         // The app menu's About item opens this instead of the standard About panel (see AboutView).
         Window("About Algorithms & Data Structures", id: AboutCommand.windowID) {
             loaded { library in
-                NavigationStack {
-                    AboutView(library: library)
-                        .navigationDestination(for: TopicRoute.self) { route in
-                            if let topic = library.topic(id: route.id) {
-                                TopicDetailView(topic: topic, files: library.files(for: topic.id))
-                            }
-                        }
-                }
+                AboutWindow(library: library)
             }
             .frame(minWidth: 420, minHeight: 480)
             .windowMinimizeBehavior(.disabled)
@@ -63,6 +56,25 @@ struct AlgorithmsAndDataStructuresApp: App {
 }
 
 #if os(macOS)
+/// The About window's own stack. An article opened from Article Authors can link to others, and
+/// those push here too, so Back works as it does in the main window.
+private struct AboutWindow: View {
+    let library: ContentLibrary
+
+    @State private var path = NavigationPath()
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            AboutView(library: library)
+                .navigationDestination(for: TopicRoute.self) { route in
+                    TopicRouteDestination(library: library, route: route) { link in
+                        if let next = TopicRoute(link, in: library) { path.append(next) }
+                    }
+                }
+        }
+    }
+}
+
 private struct AboutCommand: View {
     static let windowID = "about"
 

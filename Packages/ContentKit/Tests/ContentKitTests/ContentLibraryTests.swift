@@ -15,7 +15,7 @@ struct ContentLibraryTests {
         var manifest = Manifest(
             upstream: UpstreamInfo(repository: "https://example.com", commit: "abc", license: "MIT", licenseFile: "LICENSE.txt"),
             outline: outline,
-            topics: ["stack": TopicFiles(source: "Stack", article: "stack/index.md", code: ["stack/Stack.swift"], assets: [], credit: nil, corrected: false)]
+            topics: ["stack": TopicFiles(source: "Stack", article: "stack/index.html", code: ["stack/Stack.swift"], assets: [], credit: nil, corrected: false)]
         )
         manifest.format = format
         try JSONEncoder().encode(manifest).write(to: url.appending(path: "manifest.json"))
@@ -27,7 +27,7 @@ struct ContentLibraryTests {
         let library = try ContentLibrary(bundleURL: url)
         #expect(library.topic(id: "stack")?.subtitle == "Last-in, first-out!")
         #expect(library.files(for: "stack")?.code == ["stack/Stack.swift"])
-        #expect(library.articleURL(for: "stack") == url.appending(path: "stack/index.md"))
+        #expect(library.articleURL(for: "stack") == url.appending(path: "stack/index.html"))
         #expect(library.upstreamLicenseURL == url.appending(path: "LICENSE.txt"))
         #expect(library.topic(id: "nope") == nil)
         #expect(library.outline.groups.first?.categories.first?.id == "queues")

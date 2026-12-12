@@ -9,7 +9,7 @@ import Markdown
 ///   manifest.json             outline + per-topic files (Manifest)
 ///   LICENSE.txt               the upstream MIT licence, which must ship with the content
 ///   search-index.json         [SearchEntry]
-///   <id>/index.md             the topic's article, links rewritten
+///   <id>/index.html           the topic's article, links rewritten and rendered by ArticleRenderer
 ///   <id>/<upstream path>      its images and Swift sources, at their upstream paths inside the topic folder
 ///   _shared/<upstream path>   files no topic owns (the root Images/ the intro articles use)
 /// ```
@@ -105,9 +105,9 @@ public struct Bundler {
             assetsByTopic[topic.id] = assets
             filesToCopy.formUnion(assets)
 
-            let articleURL = output.appending(path: "\(topic.id)/index.md")
+            let articleURL = output.appending(path: Self.articlePath(topic.id))
             try fileManager.createDirectory(at: articleURL.deletingLastPathComponent(), withIntermediateDirectories: true)
-            try Data(rewritten.utf8).write(to: articleURL)
+            try Data(ArticleRenderer.document(title: topic.title, markdown: rewritten).utf8).write(to: articleURL)
 
             articles[topic.id] = (articlePath, rewritten, Self.credit(in: original), source.isOverridden(articlePath))
             search.append(SearchEntry(id: topic.id, title: topic.title, subtitle: topic.subtitle, tags: topic.tags, text: Self.searchText(original)))
@@ -125,7 +125,7 @@ public struct Bundler {
             guard let article = articles[topic.id] else { continue }
             let code = (codeByTopic[topic.id] ?? []).sorted(by: Self.codeOrder).map(bundlePath)
             let assets = (assetsByTopic[topic.id] ?? []).sorted().map(bundlePath)
-            topics[topic.id] = TopicFiles(source: topic.path, article: "\(topic.id)/index.md", code: code, assets: assets, credit: article.credit, corrected: article.corrected)
+            topics[topic.id] = TopicFiles(source: topic.path, article: Self.articlePath(topic.id), code: code, assets: assets, credit: article.credit, corrected: article.corrected)
         }
 
         // MIT requires the copyright and permission notice in every copy, so the bundle can't ship without it.
@@ -227,6 +227,10 @@ public struct Bundler {
     }
 
     // MARK: - Paths
+
+    static func articlePath(_ id: String) -> String {
+        "\(id)/index.html"
+    }
 
     /// The folder topic that owns `path`, and the path inside it.
     func owner(of path: String) -> (id: String, rel: String)? {

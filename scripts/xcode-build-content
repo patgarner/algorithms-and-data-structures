@@ -18,11 +18,15 @@ destination="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Content.bundle
 # It builds in its own scratch folder under DerivedData, not tools/build-content/.build: Xcode's
 # toolchain can be a different Swift version from the `swift` on PATH that scripts/ci and people use,
 # and modules from one can't be imported by the other.
+#
+# --disable-build-manifest-caching: with the cached manifest, a source file added to a local package
+# (Packages/ContentKit) went unnoticed in this long-lived scratch folder, so the build failed with
+# "cannot find … in scope" until DerivedData was deleted.
 /usr/bin/env -i \
   HOME="$HOME" \
   PATH="/usr/bin:/bin:/usr/sbin:/sbin" \
   DEVELOPER_DIR="$DEVELOPER_DIR" \
-  /usr/bin/xcrun --sdk macosx swift run --quiet \
+  /usr/bin/xcrun --sdk macosx swift run --quiet --disable-build-manifest-caching \
     --package-path "$repo/tools/build-content" \
     --scratch-path "$OBJROOT/BuildContentTool" \
     build-content bundle \
