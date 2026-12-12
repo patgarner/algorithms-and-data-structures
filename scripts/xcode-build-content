@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 #
 # The app target's "Build Content" phase: builds Content.bundle with tools/build-content and copies it
-# into the app's resources as a plain folder copy. Copying it ourselves (not as Xcode resources) keeps
+# into the app's resources as a plain folder copy, along with the repo's LICENSE for About/Credits. Copying it ourselves (not as Xcode resources) keeps
 # Xcode's iOS-only PNG optimisation off the images, which the article web view loads (docs/SPEC.md §6).
 #
 # build-content's "error:" and "warning:" lines show up as Xcode build issues. Errors fail the build.
@@ -38,3 +38,6 @@ destination="$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/Content.bundle
 rm -rf "$destination"
 mkdir -p "$(dirname "$destination")"
 /usr/bin/ditto "$staging" "$destination"
+
+# The app's own MIT licence, for About/Credits. Content.bundle carries SAC's; this one carries ours.
+/usr/bin/ditto "$repo/LICENSE" "$(dirname "$destination")/LICENSE.txt"

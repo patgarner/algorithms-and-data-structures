@@ -218,4 +218,15 @@ struct BundlerPathTests {
         #expect(Bundler.isTestPath("Trie/TrieUITests/X.swift"))
         #expect(!Bundler.isTestPath("Stack/Stack.playground/Sources/Stack.swift"))
     }
+
+    @Test func creditWithCRLFIsJustTheByline() {
+        let article = "# AVL\r\n\r\nA long article.\r\nMore of it.\r\n\r\n*Written for Swift Algorithm Club by Mike and Matthijs*\r\n"
+        #expect(Bundler.credit(in: article) == "Written for Swift Algorithm Club by Mike and Matthijs")
+    }
+
+    @Test func creditDropsHTMLBreaks() {
+        let article = "# Fizz Buzz\n\n*Originally written by Chris Pilcher<br> Updated by Lance Rettberg*\n"
+        #expect(Bundler.credit(in: article) == "Originally written by Chris Pilcher. Updated by Lance Rettberg")
+        #expect(Bundler.credit(in: "*Written by A.<br/>Updated by B*") == "Written by A. Updated by B")
+    }
 }
