@@ -13,12 +13,8 @@ enum SidebarItem: Hashable {
 struct TopicRoute: Hashable {
     let id: Topic.ID
     var fragment: String? = nil
-}
-
-/// A `code://` link from an article: Swift files in a topic.
-struct CodeRoute: Hashable {
-    let topicID: Topic.ID
-    let path: String
+    /// Set for a `code://` link: open the topic's Code view at this path.
+    var codePath: String? = nil
 }
 
 /// Sidebar → topic list → detail, with Home filling the content and detail area.
@@ -56,11 +52,7 @@ struct BrowserView: View {
                         HomeView(outline: library.outline) { category in
                             sidebarSelection = .category(category)
                         }
-                        .routeDestinations { route in
-                            detail(for: route.id, fragment: route.fragment)
-                        } code: { route in
-                            SourceFilesView(library: library, topicID: route.topicID, path: route.path)
-                        }
+                        .navigationDestination(for: TopicRoute.self, destination: detail)
                     }
                 }
             } else {
@@ -77,11 +69,7 @@ struct BrowserView: View {
                 } detail: {
                     NavigationStack(path: $detailPath) {
                         detail(for: topicSelection)
-                            .routeDestinations { route in
-                                detail(for: route.id, fragment: route.fragment)
-                            } code: { route in
-                                SourceFilesView(library: library, topicID: route.topicID, path: route.path)
-                            }
+                            .navigationDestination(for: TopicRoute.self, destination: detail)
                     }
                 }
             }
@@ -100,28 +88,33 @@ struct BrowserView: View {
         SidebarView(outline: library.outline, selection: $sidebarSelection)
     }
 
+    private func detail(for route: TopicRoute) -> some View {
+        detail(for: route.id, fragment: route.fragment, codePath: route.codePath)
+    }
+
     @ViewBuilder
-    private func detail(for id: Topic.ID?, fragment: String? = nil) -> some View {
+    private func detail(for id: Topic.ID?, fragment: String? = nil, codePath: String? = nil) -> some View {
         if let id, let topic = library.topic(id: id) {
-            TopicDetailView(library: library, topic: topic, fragment: fragment, openLink: open)
+            TopicDetailView(library: library, topic: topic, fragment: fragment, codePath: codePath, openLink: open)
         } else {
             ContentUnavailableView("Choose a Topic", systemImage: "doc.text")
         }
     }
 
-    /// Pushes a `topic://` or `code://` link's destination onto the stack that's showing.
+    /// Pushes a link to another topic onto the stack that's showing. A `code://` link opens that
+    /// topic in its Code view; one to the current topic never gets here (TopicDetailView handles it).
     private func open(_ link: ArticleLink) {
         switch link {
         case .topic(let id, let fragment) where library.topic(id: id) != nil:
             push(TopicRoute(id: id, fragment: fragment))
-        case .code(let topicID, let path) where library.files(for: topicID) != nil:
-            push(CodeRoute(topicID: topicID, path: path))
+        case .code(let topicID, let path) where library.topic(id: topicID) != nil:
+            push(TopicRoute(id: topicID, codePath: path))
         default:
             break
         }
     }
 
-    private func push(_ route: some Hashable) {
+    private func push(_ route: TopicRoute) {
         if isHome {
             homePath.append(route)
         } else {
@@ -149,15 +142,5 @@ struct BrowserView: View {
 
     private func category(_ id: String) -> ContentCategory? {
         library.outline.groups.lazy.flatMap(\.categories).first { $0.id == id }
-    }
-}
-
-private extension View {
-    func routeDestinations(
-        @ViewBuilder topic: @escaping (TopicRoute) -> some View,
-        @ViewBuilder code: @escaping (CodeRoute) -> some View
-    ) -> some View {
-        navigationDestination(for: TopicRoute.self, destination: topic)
-            .navigationDestination(for: CodeRoute.self, destination: code)
     }
 }
