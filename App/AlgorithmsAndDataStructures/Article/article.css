@@ -119,6 +119,23 @@ img {
     }
 }
 
+/* Swift highlighting from build-content (SwiftHighlighter); the same hues as the Code view. */
+.tok-keyword { color: #c41a8f; font-weight: 600; }
+.tok-type { color: #7d3cc8; }
+.tok-string { color: #d12f1b; }
+.tok-number { color: #1c4fd8; }
+.tok-comment { color: #6e7781; }
+.tok-attribute, .tok-directive { color: #b05a00; }
+
+@media (prefers-color-scheme: dark) {
+    .tok-keyword { color: #ff7ab2; }
+    .tok-type { color: #d0a8ff; }
+    .tok-string { color: #ff8170; }
+    .tok-number { color: #7fb2ff; }
+    .tok-comment { color: #8b949e; }
+    .tok-attribute, .tok-directive { color: #fd9f5f; }
+}
+
 .table { overflow-x: auto; }
 
 table {

@@ -12,7 +12,21 @@ struct ArticleRendererTests {
         """)
         #expect(html.contains("<p>If a &lt; b &amp; c &gt; d, see "))
         #expect(html.contains("<code>Array&lt;Int&gt;</code>"))
-        #expect(html.contains(#"<pre><code class="language-swift">let x: Array&lt;Int&gt; = [1] &amp;&amp; true"#))
+        #expect(html.contains(#"<pre><code class="language-swift"><span class="tok-keyword">let</span> x: <span class="tok-type">Array</span>&lt;<span class="tok-type">Int</span>&gt; = [<span class="tok-number">1</span>] &amp;&amp; <span class="tok-keyword">true</span>"#))
+    }
+
+    @Test func onlySwiftBlocksAreHighlighted() {
+        let html = ArticleRenderer.body("""
+        ```
+        let Root = "a"
+        ```
+
+        ```swift
+        // "x" < y
+        ```
+        """)
+        #expect(html.contains("<pre><code>let Root = &quot;a&quot;\n</code></pre>"))
+        #expect(html.contains(#"<span class="tok-comment">// &quot;x&quot; &lt; y</span>"#))
     }
 
     @Test func headingsGetGitHubAnchors() {

@@ -142,7 +142,8 @@ struct BundlerTests {
         #expect(stack.contains("<a href=\"topic://big-o-notation\">Big-O</a>"))
         #expect(stack.contains("<a href=\"https://github.com/kodecocodes/swift-algorithm-club/blob/abc123/README.markdown\">the root README</a>"))
         #expect(stack.contains("<img src=\"https://example.com/remote.png\" alt=\"remote\" loading=\"lazy\">"))
-        #expect(stack.contains("let bytes = [UInt8](self.utf8)"))
+        // Inside a swift block, so highlighted; still not a link.
+        #expect(stack.contains(#"<span class="tok-keyword">let</span> bytes = [<span class="tok-type">UInt8</span>](<span class="tok-keyword">self</span>.utf8)"#))
         #expect(diagnostics.contains { $0.severity == .warning && $0.message.contains("external image") })
         #expect(diagnostics.contains { $0.severity == .warning && $0.message.contains("\"README.markdown\", which isn't a topic") })
     }

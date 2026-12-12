@@ -60,6 +60,17 @@ public enum ArticleRenderer {
         return count == 0 ? slug : "\(slug)-\(count)"
     }
 
+    /// Swift source as HTML, each highlighted token in a `<span class="tok-…">`, the same lexer the
+    /// app's Code view uses. `article.css` colours the classes.
+    static func highlightedSwift(_ code: String) -> String {
+        var html = ""
+        for token in SwiftHighlighter.tokens(code) {
+            let text = escape(String(token.text))
+            html += token.kind == .plain ? text : "<span class=\"tok-\(token.kind.rawValue)\">\(text)</span>"
+        }
+        return html
+    }
+
     static func escape(_ text: String) -> String {
         var result = ""
         result.reserveCapacity(text.utf8.count)
@@ -107,7 +118,9 @@ public enum ArticleRenderer {
             // Upstream spells Swift a few ways ("Swift", "swifr"); the class is only a styling hook.
             let language = codeBlock.language?.lowercased().filter { $0.isLetter || $0.isNumber || $0 == "-" } ?? ""
             let attribute = language.isEmpty ? "" : " class=\"language-\(language)\""
-            html += "<pre><code\(attribute)>\(ArticleRenderer.escape(codeBlock.code))</code></pre>\n"
+            // Only blocks marked Swift: unmarked ones are mostly ASCII diagrams and array traces.
+            let code = language == "swift" ? ArticleRenderer.highlightedSwift(codeBlock.code) : ArticleRenderer.escape(codeBlock.code)
+            html += "<pre><code\(attribute)>\(code)</code></pre>\n"
         }
 
         mutating func visitThematicBreak(_ thematicBreak: ThematicBreak) {
